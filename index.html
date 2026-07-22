@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛马量化 - A股每日信号</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, sans-serif; background: #0a0e17; color: #e0e0e0; padding: 20px; }
+.header { text-align: center; padding: 40px 0; }
+.header h1 { font-size: 2em; color: #00d4aa; }
+.header p { color: #666; margin-top: 10px; }
+.signal-card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 24px; margin: 20px 0; max-width: 600px; margin-left: auto; margin-right: auto; }
+.signal-card .stock { font-size: 1.4em; font-weight: bold; }
+.signal-card .score { display: inline-block; background: #00d4aa; color: #000; padding: 4px 12px; border-radius: 20px; font-size: 0.9em; margin-left: 10px; }
+.signal-card .prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+.signal-card .price-item { text-align: center; padding: 12px; background: #1a2332; border-radius: 8px; }
+.signal-card .label { color: #666; font-size: 0.8em; }
+.signal-card .value { font-size: 1.3em; font-weight: bold; margin-top: 4px; }
+.signal-card .entry .value { color: #00d4aa; }
+.signal-card .stop .value { color: #ef4444; }
+.signal-card .target .value { color: #22c55e; }
+.meta { display: flex; gap: 20px; flex-wrap: wrap; color: #888; font-size: 0.85em; }
+.subscribe { text-align: center; padding: 40px; }
+.subscribe a { display: inline-block; background: #00d4aa; color: #000; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: bold; }
+.footer { text-align: center; color: #444; font-size: 0.8em; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🐂 牛马量化</h1>
+  <p>每日 A 股量化信号 · 多因子模型 · 严格风控</p>
+</div>
+
+<div id="signal"></div>
+
+<div class="subscribe">
+  <p style="color:#888;margin-bottom:16px;">每日 16:30 更新 · 年费 99 元</p>
+  <a href="#">订阅每日信号</a>
+</div>
+
+<div class="footer">
+  <p>⚠️ 历史表现不保证未来收益 · 入市需谨慎</p>
+</div>
+
+<script>
+fetch('signal.json?' + Date.now())
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) {
+      document.getElementById('signal').innerHTML = '<div class="signal-card"><p style="color:#ef4444">今日无信号</p><p style="color:#666">市场不符合开仓条件</p></div>';
+      return;
+    }
+    document.getElementById('signal').innerHTML = `
+      <div class="signal-card">
+        <div>
+          <span class="stock">${data.name} <small style="color:#666">${data.code}</small></span>
+          <span class="score">${data.score}分</span>
+        </div>
+        <div class="prices">
+          <div class="price-item entry">
+            <div class="label">进场价</div>
+            <div class="value">${data.entry}</div>
+          </div>
+          <div class="price-item stop">
+            <div class="label">止损价</div>
+            <div class="value">${data.stop}</div>
+          </div>
+          <div class="price-item target">
+            <div class="label">止盈价</div>
+            <div class="value">${data.target}</div>
+          </div>
+        </div>
+        <div class="meta">
+          <span>PE: ${data.pe}</span><span>PB: ${data.pb}</span>
+          <span>RSI: ${data.rsi}</span><span>盈亏比: ${data.rr}</span>
+          <span>仓位: 10%</span>
+        </div>
+      </div>
+    `;
+  });
+</script>
+</body>
+</html>
